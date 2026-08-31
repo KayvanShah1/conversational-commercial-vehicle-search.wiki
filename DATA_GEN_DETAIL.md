@@ -303,6 +303,7 @@ The final search catalog contains:
 | `papers_verified` | boolean | Bernoulli sampling |
 | `condition` | enum | Weighted synthetic sampling |
 | `purpose_tags` | list[string] | Vehicle reference |
+| `spec_source_url` | string | Vehicle reference |
 
 The schema contains all fields needed by the assignment while retaining several additional attributes useful for ranking and explainability.
 
