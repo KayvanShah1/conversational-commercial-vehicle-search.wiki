@@ -1,18 +1,41 @@
-# Conversational Commercial Vehicle Search
+# Vivi engineering wiki
 
-This project is a voice-first assistant for finding used commercial vehicles through natural conversation. It turns spoken requests into structured search constraints, retrieves matching catalog records, and produces grounded recommendations without inventing vehicle details.
+Vivi is a voice-and-text assistant for finding used commercial vehicles. It converts natural requests into typed search constraints, applies deterministic filtering and ranking, and validates catalog facts before producing a response.
 
-The system is designed to support follow-up turns such as changing a budget, location, body type, or payload requirement while retaining the rest of the conversation context. It also covers zero-result handling, latency measurement, and an evaluation harness for testing search correctness and conversational behavior.
+The repository README is the fastest route to running the demo. This wiki explains the engineering choices and runtime behavior in depth.
 
-## Project Areas
+## Start here
 
-- **Voice and conversation:** speech input, intent and constraint extraction, cross-turn memory, and spoken responses.
-- **Catalog search:** hard filtering and ranking over structured commercial-vehicle listings.
-- **Grounded recommendations:** responses are based only on catalog fields returned by search.
-- **Synthetic catalog:** reproducible generation of realistic test listings, validation, Parquet/CSV output, and MotherDuck loading.
+| Goal | Page |
+| --- | --- |
+| Understand the end-to-end system | [[Architecture and technical decisions|Architecture-and-Technical-Decisions]] |
+| Follow intent, slots, tools, memory, and grounding | [[Agent behavior and grounding|Agent-Behavior-and-Grounding]] |
+| Understand cases, scoring, latency, tokens, and cost | [[Evaluation and observability|Evaluation-and-Observability]] |
+| Inspect catalog generation, assumptions, and provenance | [[Synthetic catalog generation|Synthetic-Catalog-Generation]] |
+| Install and run the project | [Repository setup guide](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/SETUP.md) |
+| Review requirements coverage | [Requirements checklist](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/SUBMISSION_CHECKLIST.md) |
 
-## Documentation
+## System at a glance
 
-- [[Synthetic Catalog Generation|DATA_GEN_DETAIL]] — detailed generation architecture, taxonomy, distributions, pricing assumptions, validation, provenance, and storage design.
+```mermaid
+flowchart LR
+    INPUT["Voice or text"] --> UNDERSTAND["Intent and typed slots"]
+    UNDERSTAND <--> STATE["Conversation state"]
+    UNDERSTAND --> TOOL["Bounded catalog tool"]
+    TOOL --> SEARCH["Hard filters and ranking"]
+    SEARCH --> DATA[("MotherDuck catalog")]
+    SEARCH --> GROUND["Grounded response validation"]
+    GROUND --> OUTPUT["Text, cards and speech"]
+```
 
-The repository also includes the assignment specification and a concise data-generation overview under `docs/`.
+The model is used for language understanding and natural phrasing. Application code owns SQL, constraint enforcement, ranking, state updates, catalog facts, and factual validation.
+
+## Repository documentation
+
+- [Project README](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/README.md) — overview, highlights, quick start, and current evaluation result
+- [Setup guide](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/SETUP.md) — prerequisites, credentials, environment reference, and troubleshooting
+- [Original brief](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/assignment/README.md) — source requirements and scoring rubric
+- [Evaluation](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/EVALUATION.md) — current results and executable commands
+- [Technical decisions](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/TECHNICAL_DECISIONS.md) — concise submission-facing design record
+- [Catalog overview](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/DATA_GENERATION.md) — short catalog-generation summary
+- [Sources](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/SOURCES.md) — external libraries, providers, and reference material

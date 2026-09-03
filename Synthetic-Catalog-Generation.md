@@ -73,7 +73,7 @@ A generated listing represents one hypothetical used vehicle derived from that r
 
 # Why Synthetic Data?
 
-The assignment requires a catalog of at least 100 commercial-vehicle listings containing:
+The project requires a catalog of at least 100 commercial-vehicle listings containing:
 
 - make
 - model
@@ -305,7 +305,7 @@ The final search catalog contains:
 | `purpose_tags` | list[string] | Vehicle reference |
 | `spec_source_url` | string | Vehicle reference |
 
-The schema contains all fields needed by the assignment while retaining several additional attributes useful for ranking and explainability.
+The schema contains all required fields while retaining several additional attributes useful for ranking and explainability.
 
 ---
 
@@ -496,7 +496,7 @@ Current default:
 
 This is intentionally synthetic and should not be interpreted as a statement about the real commercial-vehicle market.
 
-The attribute exists because document verification is required by the assignment's catalog schema and can also be used as a ranking signal.
+The attribute exists because document verification is required by the catalog schema and can also be used as a ranking signal.
 
 ---
 
@@ -763,7 +763,7 @@ The local Parquet file gives the project a portable and reproducible artifact in
 
 MotherDuck provides a remotely accessible DuckDB-compatible query layer without requiring a full database server.
 
-For the assignment's scale, either local DuckDB or MotherDuck is more than sufficient.
+For the project's scale, either local DuckDB or MotherDuck is more than sufficient.
 
 MotherDuck is used primarily to preserve a clean interface between:
 

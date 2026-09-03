@@ -1,12 +1,16 @@
-## Project Wiki
+## Vivi wiki
 
 - [[Home]]
-- [[Synthetic Catalog Generation|DATA_GEN_DETAIL]]
+- [[Architecture and technical decisions|Architecture-and-Technical-Decisions]]
+- [[Agent behavior and grounding|Agent-Behavior-and-Grounding]]
+- [[Evaluation and observability|Evaluation-and-Observability]]
+- [[Synthetic catalog generation|Synthetic-Catalog-Generation]]
 
 ---
 
-### Repository Documentation
+### Repository
 
-- [Project README](../blob/main/README.md)
-- [Assignment](../blob/main/docs/ASSIGNMENT.md)
-- [Data Generation Overview](../blob/main/docs/DATA_GENERATION.md)
+- [README](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/README.md)
+- [Setup](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/SETUP.md)
+- [Original brief](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/assignment/README.md)
+- [Submission checklist](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/SUBMISSION_CHECKLIST.md)
