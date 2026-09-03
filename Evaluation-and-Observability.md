@@ -60,7 +60,7 @@ flowchart LR
     MD --> REVIEW["Human review"]
 ```
 
-Datasets and scoring logic remain under `evals/`. Generated evidence belongs under `data/evaluation/`. Default filenames contain the dataset name and a shared UTC timestamp so one execution’s JSON and Markdown artifacts remain identifiable.
+Scoring logic remains under `evals/`, with case files grouped under `evals/datasets/`. Generated evidence belongs under `data/evaluation/`. Default filenames contain the dataset name and a shared UTC timestamp so one execution’s JSON and Markdown artifacts remain identifiable.
 
 ## Per-turn observability
 
