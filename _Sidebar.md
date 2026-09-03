@@ -1,10 +1,10 @@
 ## Vivi wiki
 
-- [[Home]]
-- [[Architecture and technical decisions|Architecture-and-Technical-Decisions]]
-- [[Agent behavior and grounding|Agent-Behavior-and-Grounding]]
-- [[Evaluation and observability|Evaluation-and-Observability]]
-- [[Synthetic catalog generation|Synthetic-Catalog-Generation]]
+- [Home](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/wiki)
+- [Architecture and technical decisions](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/wiki/Architecture-and-Technical-Decisions)
+- [Agent behavior and grounding](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/wiki/Agent-Behavior-and-Grounding)
+- [Evaluation and observability](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/wiki/Evaluation-and-Observability)
+- [Synthetic catalog generation](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/wiki/Synthetic-Catalog-Generation)
 
 ---
 

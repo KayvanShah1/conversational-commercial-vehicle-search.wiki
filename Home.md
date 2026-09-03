@@ -8,10 +8,10 @@ The repository README is the fastest route to running the demo. This wiki explai
 
 | Goal | Page |
 | --- | --- |
-| Understand the end-to-end system | [[Architecture and technical decisions|Architecture-and-Technical-Decisions]] |
-| Follow intent, slots, tools, memory, and grounding | [[Agent behavior and grounding|Agent-Behavior-and-Grounding]] |
-| Understand cases, scoring, latency, tokens, and cost | [[Evaluation and observability|Evaluation-and-Observability]] |
-| Inspect catalog generation, assumptions, and provenance | [[Synthetic catalog generation|Synthetic-Catalog-Generation]] |
+| Understand the end-to-end system | [Architecture and technical decisions](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/wiki/Architecture-and-Technical-Decisions) |
+| Follow intent, slots, tools, memory, and grounding | [Agent behavior and grounding](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/wiki/Agent-Behavior-and-Grounding) |
+| Understand cases, scoring, latency, tokens, and cost | [Evaluation and observability](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/wiki/Evaluation-and-Observability) |
+| Inspect catalog generation, assumptions, and provenance | [Synthetic catalog generation](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/wiki/Synthetic-Catalog-Generation) |
 | Install and run the project | [Repository setup guide](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/SETUP.md) |
 | Review requirements coverage | [Requirements checklist](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/SUBMISSION_CHECKLIST.md) |
 
