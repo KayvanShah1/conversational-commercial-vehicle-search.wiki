@@ -128,7 +128,7 @@ Signals that are not meaningful for the current request are zeroed and the remai
 
 ## Model and provider fallback
 
-The runtime starts a turn on the last successful route. Retryable failures make one bounded pass through the configured Groq keys and models, followed by optional OpenRouter routes. Speech requests similarly retain the last successful Groq key and rotate on rate-limit failures.
+The runtime starts a turn on the last successful route. Retryable failures make one bounded pass through the configured Groq keys and models. STT and TTS independently retain the last successful key for their model and rotate on rate-limit failures.
 
 This is a demo-availability mechanism, not a substitute for capacity planning. If all routes fail, Vivi returns a recoverable error and does not manufacture a search result.
 
