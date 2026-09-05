@@ -31,21 +31,17 @@ Cases are JSON records with a user utterance plus explicit expectations. Dependi
 
 ### Core conversation suite
 
-The 27 core cases cover greeting, intent, slot extraction, search, corrections, preference changes, no-result behavior, catalog options, previous-result follow-ups, and unsafe requests.
+The core cases cover greeting, intent, slot extraction, search, corrections, preference changes, no-result behavior, catalog options, previous-result follow-ups, and unsafe requests.
 
 ### Vehicle breadth suite
 
-The 18 breadth cases cover every weight class and body type, all supported categories, diesel and CNG, payload conversion, budgets, pagination, more options, all-result weight lookup, complete details, and general commercial-vehicle questions.
+The breadth cases cover every weight class and body type, all supported categories, diesel and CNG, payload conversion, budgets, pagination, more options, all-result weight lookup, complete details, and general commercial-vehicle questions.
 
-## Latest complete run
+## Current results
 
-| Suite | Result | Mean total | Mean tokens |
-| --- | ---: | ---: | ---: |
-| Core | **27/27 (100%)** | 1,793.79 ms | 2,143.96 |
-| Vehicle variants | **17/18 (94.4%)** | 4,032.36 ms | 3,047.72 |
-| Combined | **44/45 (97.8%)** | — | — |
+Case counts, complete-run pass rates, timings, token use, and estimated cost change with the versioned evaluation datasets and implementation. The repository's [evaluation report](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/EVALUATION.md) is therefore the single source of truth for current results.
 
-The variant miss was a semantic-check vocabulary gap: a correct grounded response used “listed in Delhi,” which was not one of the accepted location phrasings. Its tool action, filters, result IDs, and catalog facts were correct. The checker was broadened, but the historical complete run remains reported as 17/18 rather than being rewritten.
+A useful historical lesson remains: one earlier checker rejected a correct grounded response that said a vehicle was “listed in Delhi” because that phrase was missing from its accepted location vocabulary. The tool action, filters, result IDs, and catalog facts were correct. That was classified as a language-check failure and the checker vocabulary was broadened. Historical runs are not combined or rewritten to manufacture a perfect score.
 
 ## Report lifecycle
 
@@ -88,6 +84,21 @@ Scoring logic remains under `evals/`, with case files grouped under `evals/datas
 - estimated USD and INR list cost
 
 The same structured values feed logs, the Streamlit sidebar, and evaluation artifacts. This avoids competing timing implementations.
+
+## OpenAI Agents SDK traces
+
+Tracing is optional observability. Groq still performs model inference; `OPENAI__API_KEY` is used only to export Agents SDK traces when `AGENT_RUNTIME__TRACING_ENABLED=true`.
+
+The trace shape depends on the entry point:
+
+| Entry point | Trace shape in the OpenAI dashboard |
+| --- | --- |
+| Streamlit app or direct `VehicleSearchSession` use | One `vehicle_search_turn` trace per turn. Every turn in the same conversation uses the same `group_id` (the session ID), so the dashboard can filter and group the conversation instead of leaving unrelated spans scattered across the project. |
+| `analysis/agent_smoke_test.py` | One outer `vehicle_search_chat` trace contains the smoke conversation, with turn-level runner and tool spans nested beneath it. The script flushes pending traces before exit. |
+
+Each turn also attaches the turn number and provider as trace metadata. Set `AGENT_RUNTIME__TRACE_INCLUDE_SENSITIVE_DATA=false` for normal use; enabling it may export user input, model output, and tool data. Trace export introduces a small asynchronous network and serialization cost, but it does not add an inference call. Traces appear in the OpenAI dashboard under **Logs → Traces** for the project associated with the configured key.
+
+Tracing requires both the opt-in flag and an OpenAI project key. Settings validation fails early when tracing is enabled without the key, while ordinary Groq-only use needs neither.
 
 ## Voice latency boundary
 

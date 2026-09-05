@@ -35,7 +35,7 @@ flowchart TB
     QUERY --> FOUND{"Matching rows?"}
     FOUND -->|no| RELAX["Test one data-supported<br/>constraint relaxation"]
     FOUND -->|yes| RANK["Rank valid candidates"]
-    RANK --> SAVE["Save displayed result IDs<br/>and next offset"]
+    RANK --> SAVE["Save current and previously<br/>shown result IDs"]
 
     DETAILS --> RESOLVE["Resolve singular, plural or<br/>ordinal result references"]
     RESOLVE --> LOOKUP["One bounded ID lookup"]
@@ -93,7 +93,7 @@ flowchart LR
         SDK["SQLiteSession<br/>conversation history"]
         CS["ConversationState"]
         ACTIVE["Active filters"]
-        IDS["Displayed result IDs<br/>and next offset"]
+        IDS["Current result IDs and labels<br/>plus all shown result IDs"]
     end
 
     subgraph Model["Bounded model work"]
@@ -168,15 +168,17 @@ Vivi infers constraints from meaning rather than relying on an exhaustive keywor
 
 The prompt says when a tool is appropriate. The tool schema says what values are valid. Keeping those responsibilities separate reduces prompt size while still giving the model enough information to choose valid arguments.
 
-Small deterministic checks remain around explicit fuel, body, and category terms. Their role is not to replace language understanding; they prevent small fallback models from contradicting a clearly stated hard constraint.
+The schema and tool instructions permit semantic inference for size and purpose, but require category, body, fuel, budget, payload, and GVW filters to be explicit in the user's words. The search layer then enforces every accepted filter deterministically. There is no second keyword router competing with the agent's typed tool choice.
 
 ## Cross-turn state
 
 `ConversationState` stores:
 
+- the session ID and turn number
 - active `SearchFilters`
-- the IDs of the current displayed results
-- the next result offset
+- the IDs and display labels of the current results
+- all result IDs already shown, so “show more” excludes them
+- the selected listing ID when a singular detail request establishes one
 
 A `SlotPatch` changes only the fields present in the new turn. Omitted fields remain active. `clear_fields` is used only when the user explicitly removes a constraint.
 

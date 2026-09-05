@@ -62,6 +62,22 @@ flowchart TB
 | Conversation state | Typed state plus SDK SQLite session | Redis or another concurrent state store |
 | Evaluation | JSON case suites, reports, and structured timings | Pinned CI evaluations and production telemetry |
 
+## Code organization
+
+The source tree follows capability and failure boundaries rather than adding framework layers:
+
+| Package | Owns |
+| --- | --- |
+| `agent/` | Agent definition and instructions |
+| `models/` | Shared typed state, tool arguments, results, and telemetry |
+| `tools/` | Model-facing validation and the three catalog operations |
+| `search/` | Parameterized queries, hard-filter checks, ranking, and result retrieval |
+| `response/` | Deterministic composition and grounded natural-response validation |
+| `runner/` | Session lifecycle, turn orchestration, retries, traces, and usage accounting |
+| `voice/` | STT, TTS, audio batching, and provider-specific failures |
+
+Each package exports a small stable surface from `__init__.py`. There is no generic repository or service layer because search is the catalog's only consumer. Typed function registries are used where presentation behavior varies; one-use wrapper classes are avoided.
+
 ## Decision 1: typed tools and deterministic SQL
 
 **Chosen:** the model selects an operation and supplies typed arguments. Application code constructs parameterized SQL, applies every hard filter, ranks valid rows, and checks each returned record against the active constraints.
@@ -90,6 +106,10 @@ The model reasons at two controlled points:
 It does not own SQL construction, state merging, ranking, hard-filter enforcement, catalog values, or numeric validation.
 
 Ordinary search results use deterministic composition and stop after the tool. Detail and comparison turns may use one post-tool language pass so the answer sounds natural. A candidate response is accepted only when its required facts remain present and ordered and every number is grounded. Otherwise the deterministic fallback is returned.
+
+If a no-tool response names one of the current result labels, the runner rejects that ungrounded attempt and retries once with the details tool required. General side questions stay tool-free, while a specific listing cannot bypass the catalog boundary. Usage includes both attempts.
+
+GPT-OSS may report reasoning tokens without an explicit reasoning-effort setting. A larger global reasoning budget is not assumed to improve this system: it adds latency and tokens and can increase tool-call variability. It is justified only for a measured failure class, such as grounded multi-record explanation, when evaluation gains outweigh the latency and schema-error cost.
 
 ## Decision 4: cascaded voice pipeline
 
