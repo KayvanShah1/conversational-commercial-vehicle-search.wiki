@@ -130,6 +130,7 @@ VehicleReference(
     body_type=VehicleBodyType.box,
     axle_count=2,
     payload_kg=660,
+    payload_is_estimated=False,
     gvw_kg=1630,
     new_vehicle_price_anchor_inr=650_000,
     purpose_tags=[
@@ -154,6 +155,7 @@ VehicleReference(
 | `body_type` | Searchable body configuration |
 | `axle_count` | Structural vehicle attribute |
 | `payload_kg` | Payload where a defensible value is available |
+| `payload_is_estimated` | Whether payload was derived rather than published for the exact configuration |
 | `gvw_kg` | Gross vehicle weight |
 | `new_vehicle_price_anchor_inr` | Synthetic starting point for used-price generation |
 | `purpose_tags` | Search/ranking hints for likely applications |
@@ -294,6 +296,7 @@ The final search catalog contains:
 | `km_driven` | integer | Age-dependent generation |
 | `fuel` | string | Vehicle reference |
 | `payload_kg` | integer/null | Vehicle reference |
+| `payload_is_estimated` | boolean | Vehicle reference |
 | `gvw_kg` | integer | Vehicle reference |
 | `vehicle_category` | enum | Vehicle reference |
 | `weight_class` | enum | Vehicle reference |
@@ -663,7 +666,7 @@ They are inputs to the synthetic depreciation function.
 
 Some commercial-vehicle specifications, particularly payload for heavier vehicles, may not be published directly on the referenced source.
 
-Where an approximate or derived value is used, that assumption is documented alongside the corresponding reference in source code.
+Where an approximate or derived value is used, that assumption is documented alongside the corresponding reference in source code and exported as `payload_is_estimated=true`. The listing schema carries this flag with `payload_kg`, allowing search to use the value while the agent and UI label it as approximate.
 
 The system intentionally prefers a nullable payload with a valid GVW over manufacturing unsupported values solely to complete a field.
 
@@ -671,13 +674,14 @@ The system intentionally prefers a nullable payload with a valid GVW over manufa
 
 # Output Formats
 
-The generator writes two representations.
+The generator writes two listing representations plus one provenance artifact.
 
 ```text
 data/
 └── generated/
     ├── vehicles.parquet
-    └── vehicles.csv
+    ├── vehicles.csv
+    └── vehicle_reference_catalog.csv
 ```
 
 ## Parquet
@@ -706,6 +710,10 @@ Because CSV does not have a native list type, `purpose_tags` are serialized as:
 ```text
 city_delivery|last_mile|fmcg
 ```
+
+## Reference catalog CSV
+
+`vehicle_reference_catalog.csv` exports the complete curated reference set separately from the generated listings. It records manufacturer/specification provenance, generation price anchors, purpose tags, and payload-estimation status, including references that may not be selected into one seeded listing run.
 
 ---
 
