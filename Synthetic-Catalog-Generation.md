@@ -39,7 +39,7 @@ flowchart LR
     C[Vehicle-Class Sampling]
     D[Model Selection]
     E[Age Generation]
-    F[Mileage Generation]
+    F[Kilometres-Driven Generation]
     G[Condition Sampling]
     H[Price Estimation]
     I[City + Verification Sampling]
@@ -312,9 +312,9 @@ The schema contains all required fields while retaining several additional attri
 
 ---
 
-# Mileage Generation
+# Kilometres-Driven Generation
 
-Mileage is correlated with vehicle age instead of being sampled independently.
+Kilometres driven are correlated with vehicle age instead of being sampled independently.
 
 The generator first chooses annual usage between configurable lower and upper bounds:
 
@@ -349,7 +349,7 @@ This introduces useful variability while preserving an important relationship:
 
 > Older commercial vehicles should generally have accumulated more kilometres than newer vehicles.
 
-Very young vehicles are handled separately with a low-mileage range.
+Very young vehicles are handled separately with a low-kilometres-driven range.
 
 ---
 
@@ -379,7 +379,7 @@ The price model intentionally remains simple and inspectable.
 flowchart LR
     A[New Vehicle Price Anchor]
     B[Age Depreciation]
-    C[Mileage Adjustment]
+    C[Kilometres-Driven Adjustment]
     D[Condition Adjustment]
     E[Market Noise]
     F[₹5,000 Rounding]
@@ -399,7 +399,7 @@ The effective calculation is approximately:
 price =
     new_vehicle_price_anchor
     × age_factor
-    × mileage_factor
+    × km_driven_factor
     × condition_factor
     × market_noise
 ```
@@ -418,11 +418,11 @@ with a lower bound preventing old vehicles from depreciating indefinitely.
 minimum age factor = 0.30
 ```
 
-## Mileage Adjustment
+## Kilometres-Driven Adjustment
 
-Higher-mileage vehicles receive an additional reduction.
+Vehicles with more kilometres driven receive an additional reduction.
 
-The current mileage depreciation reference distance is:
+The current kilometres-driven depreciation reference distance is:
 
 ```text
 500,000 km
@@ -431,7 +431,7 @@ The current mileage depreciation reference distance is:
 with:
 
 ```text
-minimum mileage factor = 0.75
+minimum kilometres-driven factor = 0.75
 ```
 
 ## Market Noise
@@ -1006,7 +1006,7 @@ flowchart TD
     subgraph Synthetic["Synthetic Listing Layer"]
         C[Weight-Class Sampling]
         D[Vehicle Selection]
-        E[Age + Mileage]
+        E[Age + KM Driven]
         F[Condition]
         G[Depreciation]
         H[City + Verification]

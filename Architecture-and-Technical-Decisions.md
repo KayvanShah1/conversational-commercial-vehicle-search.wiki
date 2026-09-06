@@ -140,7 +140,7 @@ The default ranking signals are:
 | Purpose fit | 30% |
 | Papers verified | 15% |
 | Budget proximity | 15% |
-| Lower mileage | 15% |
+| Fewer kilometres driven | 15% |
 | Condition | 15% |
 | Newer year | 10% |
 
@@ -172,7 +172,7 @@ The transcript enters the same typed intent/slot path. If “S” becomes a mode
 
 ### Why these three ranked first
 
-The answer is the numeric ranking table in the UI: each listing exposes its purpose, verification, budget, mileage, condition, year, and total scores. The prose is not the evidence.
+The answer is the numeric ranking table in the UI: each listing exposes its purpose, verification, budget, kilometres-driven, condition, year, and total scores. The prose is not the evidence.
 
 ### Which component is replaced first
 
