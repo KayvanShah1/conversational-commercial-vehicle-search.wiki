@@ -37,6 +37,10 @@ The core cases cover greeting, intent, slot extraction, search, corrections, pre
 
 The breadth cases cover every weight class and body type, all supported categories, diesel and CNG, payload conversion, budgets, pagination, more options, all-result weight lookup, complete details, and general commercial-vehicle questions.
 
+### Voice pipeline suite
+
+The voice cases pair each WAV with a reference utterance, expected action, and expected filters. They run through STT, the same stateful agent and MotherDuck checks, grounded response construction, and TTS. The report separates transcription exact match, WER, and CER from downstream behavior because a harmless transcription difference can still produce the correct action and filters. It also reports filter precision, recall, and F1 plus mean, p50, and p95 stage latency.
+
 ## Current results
 
 Case counts, complete-run pass rates, timings, token use, and estimated cost change with the versioned evaluation datasets and implementation. The repository's [evaluation report](https://github.com/KayvanShah1/conversational-commercial-vehicle-search/blob/main/docs/EVALUATION.md) is therefore the single source of truth for current results.
@@ -65,10 +69,10 @@ Scoring logic remains under `evals/`, with case files grouped under `evals/datas
 - STT
 - model understanding/tool selection
 - catalog search or lookup
-- optional grounded-response generation
+- optional validated grounded-response rephrasing
 - TTS
 - total server-side turn time
-- speech-end-to-audio-ready proxy
+- recording-received-to-audio-ready proxy
 
 `TurnUsage` records:
 
@@ -104,16 +108,16 @@ Tracing requires both the opt-in flag and an OpenAI project key. Settings valida
 
 The required voice metric is speech end to first audio back. Streamlit’s built-in audio chat input does not emit a browser speech-stop timestamp to Python; it uploads a completed recording. Groq TTS returns a complete WAV rather than streaming bytes.
 
-The implemented `speech_end_to_audio_ready_ms` therefore measures:
+The implemented `recording_received_to_audio_ready_ms` therefore measures:
 
 ```text
 server receives completed recording
 → STT
 → agent and catalog
-→ complete synthesized WAV ready for playback
+→ complete synthesized WAV generated
 ```
 
-It excludes browser recording/upload time and is not first streamed byte. Exact measurement requires a custom client event plus streaming audio transport. The current label states this boundary rather than presenting the proxy as a different metric.
+It excludes browser recording/upload time, rendering, and playback, and is not first streamed byte. Exact measurement requires a custom client event plus streaming audio transport. The UI and evaluation report label this boundary as `Recording received → audio ready`.
 
 ## Cost interpretation
 
