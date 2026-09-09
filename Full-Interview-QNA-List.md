@@ -1,3 +1,98 @@
+Read them to prepare answers in this pattern:
+> **Choice → reason → trade-off → production replacement**
+
+## Read in this order
+
+1. [Assignment and rubric](</C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/docs/assignment/README.md>)
+
+   Focus on:
+
+   - Presentation requirements
+   - Evaluation rubric
+   - Automatic score caps
+   - Shared Q&A questions
+
+2. [Technical decisions](</C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/docs/TECHNICAL_DECISIONS.md>)
+
+   This is the most important interview document. Be able to defend every row under “Decisions at a glance.”
+
+3. [Evaluation](</C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/docs/EVALUATION.md>)
+
+   Remember:
+
+   - 51/52 overall
+   - 98.1%
+   - Voice: 5/6
+   - Average voice latency: 5.32 seconds
+   - TTS was the largest mean stage
+   - The failed case was retained honestly
+
+4. [Data generation](</C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/docs/DATA_GENERATION.md>)
+
+   Understand what comes from manufacturer references and what remains synthetic.
+
+5. [Main README](</C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/README.md>)
+
+   Use this for the product summary, setup and repository walkthrough.
+
+## Answers to prepare
+
+### What did you build?
+
+> I built Vivi, a voice-first search assistant for used commercial vehicles. It converts spoken English or Hinglish into typed search constraints, searches a MotherDuck catalog, ranks only eligible vehicles and returns a grounded text and audio response. It also maintains conversation state for corrections and follow-up questions.
+
+### Why use one agent?
+
+> The application has only three semantic operations: vehicle search, vehicle details and catalog options. A multi-agent system would add more model calls, latency and possible routing disagreement without providing a useful capability here. I kept one bounded agent and separated deterministic responsibilities in normal Python modules.
+
+### Why SQL instead of embeddings?
+
+> The important requirements are structured constraints such as budget, city, fuel, payload and body type. SQL expresses those constraints exactly and keeps the results inspectable. Embeddings would be useful for unstructured descriptions or brochure retrieval, but they are not the right primary mechanism for enforcing numerical filters.
+
+### How do you guarantee hard constraints?
+
+> The model supplies typed tool arguments, but it never writes SQL. Application code builds parameterized SQL, applies every active filter and then checks the returned rows again. Ranking happens only after eligibility, so ranking cannot rescue a vehicle that exceeds the budget or violates another hard constraint.
+
+### How do you prevent hallucinated facts?
+
+> Search responses are composed from returned catalog records. Detail and comparison answers may use a natural-language pass, but the application validates the required vehicle identifiers and numerical values. If the generated answer changes or drops a required fact, Vivi uses the deterministic fallback.
+
+Be honest about the limitation:
+
+> This protects catalog facts. It does not prove that subjective buying advice is globally optimal.
+
+### How do corrections work?
+
+> The application stores authoritative search state separately from conversational history. A refinement sends only the fields changed in the current turn. For example, “diesel nahi, CNG” updates fuel while preserving the budget, city and purpose.
+
+### What happens after zero results?
+
+> Vivi reports that no exact match was found and can identify a constraint whose relaxation produces a valid result. A failed search does not overwrite the last valid result IDs, so the user can still refer to the previous vehicles afterward.
+
+### Why did these vehicles rank first?
+
+> First, every displayed vehicle satisfies the hard filters. The ranking then combines purpose fit, paper verification, budget proximity, kilometres driven, condition and year. The UI exposes the numerical score breakdown, so the evidence comes from data rather than generated prose.
+
+### Why use STT → agent → TTS?
+
+> The cascaded design makes the transcript, extracted filters, database results and latency of each stage inspectable. Speech-to-speech could be faster and more natural, but it would make the assignment’s correctness and evaluation requirements harder to demonstrate.
+
+### How was the system evaluated?
+
+> The evaluator runs the real agent and MotherDuck search path. It measures executed behaviour rather than exact sentence wording: selected tool, arguments, state changes, result IDs, facts, latency, tokens and estimated cost. The recorded result was 51 of 52 cases, or 98.1%.
+
+### What caused the failed evaluation?
+
+> The spoken city was resolved as Bangalore while the catalog expected Bengaluru. Exact filtering returned no result. I retained the failure because weakening the expected value or substituting another run would hide a genuine limitation.
+
+### Where does latency come from?
+
+> The recorded voice loop averaged 5.32 seconds. TTS was the largest mean stage at 2.65 seconds, and the first catalog request incurred a five-second cold connection. I would first warm or pool catalog connections, then stream STT and TTS to improve perceived latency.
+
+### What breaks first at 100,000 conversations per month?
+
+> Provider quotas and long-tail model latency would fail before searching a 1,000-row catalog. I would first purchase defined capacity and add circuit breakers. Then I would stream speech, move session state from SQLite to Redis, pool database connections and run pinned-model evaluations in CI.
+
 ## Product and scope
 
 **1. What did you build?**  
