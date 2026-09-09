@@ -1,16 +1,3 @@
-# Vivi Interview Presentation Guide
-
-The presentation follows a **10-slide main story with 4 appendix slides**.
-
-The central message is:
-
-> Show that Vivi works, then explain why its results can be trusted.
-
-Presentation files:
-
-- [PowerPoint deck](C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/output/pptx/vivi-vehicle-search-presentation-final.pptx)
-- [PDF version](C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/output/pdf/vivi-vehicle-search-presentation-final.pdf)
-
 ## Recommended Interview Flow
 
 | Slide | Purpose | Approximate time |
