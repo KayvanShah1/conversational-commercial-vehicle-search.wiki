@@ -1,3 +1,235 @@
+# Vivi Interview Presentation Guide
+
+The presentation follows a **10-slide main story with 4 appendix slides**.
+
+The central message is:
+
+> Show that Vivi works, then explain why its results can be trusted.
+
+Presentation files:
+
+- [PowerPoint deck](C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/output/pptx/vivi-vehicle-search-presentation-final.pptx)
+- [PDF version](C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/output/pdf/vivi-vehicle-search-presentation-final.pdf)
+
+## Recommended Interview Flow
+
+| Slide | Purpose | Approximate time |
+| --- | --- | --- |
+| 1. Vivi | Introduce the product and its core engineering boundary | 30 seconds |
+| 2. Live demo | Demonstrate search, correction, memory and failure handling | 3–4 minutes |
+| 3. Architecture | Explain the seven responsibilities within the application | 1 minute |
+| 4. Search correctness | Show filtering before ranking and parameterized SQL | 1 minute |
+| 5. Grounding boundary | Explain what the model owns versus application code | 1 minute |
+| 6. Conversation state | Show how each turn modifies only the requested state | 1 minute |
+| 7. Evaluation | Present measured accuracy and the retained failure | 1 minute |
+| 8. Voice latency | Explain the measured 5.32-second voice loop | 1 minute |
+| 9. Technical decisions | Defend the significant design trade-offs | 1–2 minutes |
+| 10. Production scale | Explain what would change or break first at scale | 1 minute |
+| 11–14. Appendix | Use only when relevant questions arise | Q&A |
+
+The complete presentation should take approximately **11–13 minutes**, leaving enough time for discussion.
+
+## Opening
+
+Start with the product and its trust boundary:
+
+> Vivi is a voice-first search assistant for used commercial vehicles. The model understands what the buyer means, while the application owns the filters, SQL, ranking and vehicle facts. I’ll show it working first, then explain why the results can be trusted.
+
+Avoid beginning with the repository structure, architecture or technology stack.
+
+## Live Demo
+
+Run the following four turns in one continuous conversation.
+
+### 1. Initial Search
+
+> Chhota truck chahiye, 5 lakh ke andar, city delivery ke liye.
+
+This demonstrates:
+
+- Hinglish understanding
+- Purpose inference
+- Budget extraction
+- Catalog search
+
+### 2. Correction
+
+> Nahi, diesel nahi, CNG.
+
+Explain that Vivi changes only the fuel preference. The budget, purpose and remaining search state stay intact.
+
+This demonstrates:
+
+- Context-aware correction
+- Selective state updates
+- Multi-turn conversation memory
+
+### 3. Follow-up Question
+
+> Second one ka payload aur GVW kya hai?
+
+This demonstrates:
+
+- Reference resolution
+- Conversation memory
+- Returning only the requested fields
+- Reusing the existing result set without repeating the search
+
+### 4. Deliberate Zero-Result Search
+
+> Actually, show only CNG tankers under ₹1 lakh in Kolkata.
+
+This demonstrates:
+
+- Strict constraint enforcement
+- Clear no-result handling
+- A valid relaxation suggestion
+- Preservation of the previous valid result context
+
+The order is important. The follow-up question must occur before the zero-result search so that “second one” refers to the visible result set.
+
+## Technical Narrative
+
+Slides 3–6 should form one connected argument:
+
+```text
+Model understands the user’s intent
+                ↓
+       Typed tool arguments
+                ↓
+Application-controlled state and filters
+                ↓
+       Parameterized SQL query
+                ↓
+ Ranking of eligible vehicles only
+                ↓
+        Grounded final response
+```
+
+The most important principle to communicate is:
+
+> Ranking can change the order of valid vehicles, but it cannot allow a vehicle that violates a hard constraint.
+
+### Ownership Boundaries
+
+- The model selects a typed tool and extracts the requested changes.
+- Python owns conversation-state transitions.
+- Application code constructs parameterized SQL.
+- Filtering happens before ranking.
+- Ranking operates only on eligible vehicles.
+- Vehicle IDs and numerical facts are validated against catalog data.
+- If generated wording changes a catalog fact, the deterministic response takes precedence.
+
+This is the distinction between **prompt-only grounding** and **deterministic grounding**. The prompt guides the model, but application code ultimately enforces correctness.
+
+## Evaluation
+
+Lead with the measured result:
+
+> The live evaluation passed 51 of 52 cases, achieving 98.1% accuracy.
+
+Then discuss the retained failure:
+
+> The failed voice case resolved Bangalore while the catalog expected Bengaluru. Exact filtering returned no result, which was safer than silently returning a vehicle from the wrong city.
+
+Discussing the failure makes the reported result more credible and demonstrates awareness of system limitations.
+
+### What the Evaluation Measures
+
+The evaluation checks executed behaviour rather than sentence similarity:
+
+- Selected tool
+- Extracted arguments
+- Conversation-state transitions
+- Returned vehicle IDs
+- Grounded catalog facts
+- Latency
+- Token usage
+- Estimated cost
+
+The figures in the presentation are from the recorded evaluation dated **6 September 2026**. Present them as evidence from that run rather than claiming they represent a new evaluation after every subsequent UI change.
+
+## Technical Decisions to Defend
+
+Be prepared for questions such as:
+
+- Why use one agent instead of a planner with multiple specialist agents?
+- Why use typed tools instead of allowing the model to generate SQL?
+- Why use SQL filtering instead of embeddings or vector search?
+- Why use STT → text agent → TTS instead of speech-to-speech?
+- Why use SQLite-backed session state for the assignment?
+- What would need to change at production scale?
+- Why preserve the previous valid results after a failed search?
+- How are synthetic listings kept believable?
+- How do you prevent hallucinated prices or specifications?
+
+Use the following structure when answering:
+
+1. State the decision.
+2. Explain why it fits this assignment.
+3. Acknowledge its trade-off.
+4. Describe the production replacement or extension.
+
+## Known Budget-Conversion Issue
+
+The discovered lakh-conversion issue conflicts with Slide 4’s claim:
+
+> ₹5 lakh means ₹5 lakh.
+
+The planned demo phrase, “5 lakh ke andar,” works correctly. However, a phrase such as:
+
+> My budget is 10 lakh rupees.
+
+may currently be interpreted as ₹1 crore.
+
+The recommended solution is to extract the amount and Indian currency unit separately, then perform deterministic conversion in application code.
+
+For example:
+
+```text
+amount = 10
+unit = lakh
+normalized budget = 10 × 100,000 = ₹10,00,000
+```
+
+This should be fixed before the interview if possible. Otherwise, present it honestly as a newly discovered language-normalization edge case and soften the absolute claim on Slide 4.
+
+## Rehearsal Plan
+
+Complete three rehearsals before the interview.
+
+### 1. Normal Run
+
+Deliver the complete **11–13 minute** presentation with the full demo.
+
+### 2. Compressed Run
+
+Cover the same narrative in **7–8 minutes** in case the interviewer limits presentation time.
+
+### 3. Interrupted Run
+
+Ask someone to interrupt with technical questions during the demo. Practise answering briefly and then returning to the presentation.
+
+## Material to Keep Open
+
+Before the call, have the following ready:
+
+- Presentation deck
+- Localhost application
+- [Technical decisions](C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/docs/TECHNICAL_DECISIONS.md)
+- [Evaluation report](C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/docs/EVALUATION.md)
+- [Data-generation explanation](C:/Users/Kayvan/Projects/Take Home Assignments/conversational-commercial-vehicle-search/docs/DATA_GENERATION.md)
+- One backup screenshot of a successful demo
+
+Do not memorize every sentence. Memorize the purpose of each slide and the transition connecting it to the next one.
+
+## Closing
+
+End with the relationship between assignment scope, engineering discipline and production readiness:
+
+> The assignment called for a believable voice-search system rather than a complete production platform. I kept the live path small, measured the important correctness boundaries and left clear replacement points for production scale.
+
+
 Aim for **16–18 minutes**, leaving a little buffer inside the 20-minute presentation.
 
 ## Slide 1 — Vivi
